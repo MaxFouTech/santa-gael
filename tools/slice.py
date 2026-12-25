@@ -5,6 +5,9 @@ from collections import deque
 R=os.path.join(os.path.dirname(__file__),'..','assets')
 SHEETS={ # nom: (fichier, fond, lignes, colonnes, taille max, noms)
  'kart':('kart.png','m',2,2,420,['kart_back','kart_right','kart_dizzy','kart_win']),
+ 'kart_look':('kart_look.webp','m',2,3,460,['look_back','look_side','look_turn','look_boost','look_scared','look_fist']),
+ 'roadside':('roadside.webp','M',2,4,420,['tree','stand','mascot','flags','sign','tirewall','pylon','balloons']),
+ 'arch':('arch.webp','m',1,1,700,['arch']),
  'kart_props':('kart_props.webp','m',2,3,300,['cone','tires','oil','boost','coin','rival']),
  'expl_run':('expl_run.webp','m',2,3,380,['run0','run1','run2','run3','run4','run5']),
  'expl_act':('expl_act.webp','m',2,3,400,['ex_jump','ex_slide','ex_stumble','ex_look','ex_throw','ex_win']),
@@ -15,8 +18,9 @@ SHEETS={ # nom: (fichier, fond, lignes, colonnes, taille max, noms)
 }
 def key(im,bg):
     a=np.asarray(im.convert('RGB')).astype(np.float32); r,g,b=a[...,0],a[...,1],a[...,2]
-    if bg=='m':
-        k=np.minimum(r,b)-g; ex=np.clip(k,0,None); r=r-ex; b=b-ex
+    if bg in 'mM':
+        k=np.minimum(r,b)-g*(3 if bg=='M' else 1);  # 'M' : clé stricte, préserve les roses
+        ex=np.clip(k,0,None); r=r-ex; b=b-ex
     else:
         k=g-np.maximum(r,b); g=np.minimum(g,np.maximum(r,b))
     al=1-np.clip((k-35)/70,0,1)
@@ -58,4 +62,3 @@ bg('kart_bg.webp','kart_bg.webp',(0,0,1536,540),(1536,540))
 bg('temple_bg.webp','temple_bg.webp',None,(1440,960))
 bg('city_bg.webp','city_bg.webp',None,(720,1080))
 bg('salon.webp','salon.webp',None,(720,1080))
-bg('titre.png','titre.webp',None,(1280,720))
