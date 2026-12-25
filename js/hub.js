@@ -1,9 +1,9 @@
 'use strict';
 // ---------- Accueil : le salon et ses trois portails ----------
 const WORLDS = [
-  { name: 'Kart', bg: 'kart_bg', make: () => new Kart() },
-  { name: 'Temple', bg: 'temple_bg', make: () => new Temple() },
-  { name: 'Héros', bg: 'city_bg', make: () => new HeroGame() },
+  { name: 'Kart', bg: 'kart_bg', who: 'kart_win', wh: 118, make: () => new Kart() },
+  { name: 'Temple', bg: 'temple_bg', who: 'ex_win', wh: 150, make: () => new Temple() },
+  { name: 'Héros', bg: 'city_bg', who: 'hero_front', wh: 150, make: () => new HeroGame() },
 ];
 class Hub {
   constructor(fresh = -1) { this.t = 0; this.fresh = fresh; this.px = [100, 270, 440]; this.py = 252; }
@@ -26,7 +26,8 @@ class Hub {
     for (let i = 0; i < 3; i++) {
       const ok = this.unlocked(i), pulse = ok && !save.done[i] ? 1 + Math.sin(now * 5) * .05 : 1;
       drawPortal(this.px[i], this.py, 70 * pulse, 90 * pulse, WORLDS[i].bg, now + i, !ok);
-      if (!ok) text('🔒', this.px[i], this.py, 44);
+      spr(WORLDS[i].who, this.px[i], this.py + 8, WORLDS[i].wh * pulse, { ay: .5, alpha: ok ? 1 : .45 });
+      if (!ok) text('🔒', this.px[i], this.py + 55, 38);
       if (save.done[i]) text('⭐', this.px[i] + 50, this.py - 78, 40);
       text(`${i + 1}. ${WORLDS[i].name}`, this.px[i], this.py + 117, 25, ok ? '#fff' : '#99a');
     }
