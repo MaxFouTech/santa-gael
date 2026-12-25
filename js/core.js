@@ -13,7 +13,7 @@ function resize() {
 addEventListener('resize', resize);
 
 const NAMES = ['salon', 'kart_bg', 'temple_bg', 'city_bg',
-  'kart_dizzy', 'kart_win', 'look_back', 'look_side', 'look_turn', 'look_boost', 'look_scared', 'look_fist',
+  'kart_back', 'kart_right', 'kart_dizzy', 'kart_win', 'look_boost', 'look_fist',
   'tree', 'stand', 'mascot', 'flags', 'sign', 'tirewall', 'pylon', 'balloons', 'arch', 'cone', 'tires', 'oil', 'boost', 'coin', 'rival',
   'run0', 'run1', 'run2', 'run3', 'run4', 'run5', 'ex_jump', 'ex_slide', 'ex_stumble', 'ex_look', 'ex_throw', 'ex_win',
   'boulder', 'spikes', 'beam', 'stump', 'torch', 'idol',
@@ -100,7 +100,7 @@ function hearts(n, max, x, y) {
 
 // ---------- Sons (synthétisés, aucun fichier) ----------
 let AC = null;
-function audioOn() { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } if (AC && AC.state === 'suspended') AC.resume(); }
+function audioOn() { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} if (AC) startMusic(); } if (AC && AC.state === 'suspended') AC.resume(); }
 function tone(f, d, type = 'square', v = .12, f2, delay = 0) {
   if (!AC) return; const t = AC.currentTime + delay, o = AC.createOscillator(), g = AC.createGain();
   o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
@@ -129,9 +129,76 @@ const sfx = {
 };
 
 // ---------- Progression ----------
-const save = { done: [false, false, false] };
+const save = { done: [false, false, false], mute: false };
 try { Object.assign(save, JSON.parse(localStorage.getItem('gael-jeux') || '{}')); } catch (e) {}
 function persist() { try { localStorage.setItem('gael-jeux', JSON.stringify(save)); } catch (e) {} }
+
+// ---------- Musique : petites boucles synthétisées ----------
+// Chaque piste est une suite de notes « Nom/durée » en croches ; « - » est un silence.
+// Batterie : k = grosse caisse, s = caisse claire, h = charleston.
+const SONGS = {
+  hub: { bpm: 96, tracks: [
+    ['triangle', .09, 'E5/2 G5/2 C6/4 D5/2 F5/2 B5/4 C5/2 E5/2 A5/4 G5/2 F5/2 D5/4'],
+    ['sine', .12, 'C3/8 G2/8 A2/8 G2/8']] },
+  kart: { bpm: 152, tracks: [
+    ['square', .045, 'E5 G5 C6 G5 E5 G5 C6/2 D5 F5 A5 F5 D5 F5 A5/2 E5 G5 C6 G5 E6/2 D6 C6 B5 G5 D5 G5 B5/2 -/2 A5 C6 E6 C6 A5 C6 E6/2 G5 B5 D6 B5 G5 B5 D6/2 F5 A5 C6 A5 G5 B5 D6 B5 C6/2 G5/2 C6/2 -/2'],
+    ['triangle', .13, 'C3/2 C3/2 G2/2 C3/2 D3/2 D3/2 A2/2 D3/2 C3/2 C3/2 G2/2 C3/2 G2/2 G2/2 D3/2 G2/2 A2/2 A2/2 E3/2 A2/2 G2/2 G2/2 D3/2 G2/2 F2/2 F2/2 G2/2 G2/2 C3/2 G2/2 C3/2 -/2'],
+    ['drum', .5, 'k h s h k k s h '.repeat(8)]] },
+  temple: { bpm: 116, tracks: [
+    ['triangle', .11, 'A4/2 C5/2 E5/2 D5 C5 B4/2 A4/2 G#4/2 -/2 A4/2 C5/2 E5/2 F5 E5 D5/2 B4/2 C5/2 -/2 E5/2 F5/2 E5/2 D5 C5 D5/2 E5/2 D5/2 C5 B4 C5/2 A4/2 B4/2 G#4/2 A4/4 -/4'],
+    ['sawtooth', .05, 'A2 A2 - A2 A2 - A2 - E2 E2 - E2 E2 - E2 - A2 A2 - A2 A2 - A2 - D3 D3 - D3 E3 - E3 - C3 C3 - C3 C3 - C3 - G2 G2 - G2 G2 - G2 - A2 A2 - A2 E2 - E2 - A2 A2 - A2 A2 - - -'],
+    ['drum', .45, 'k - h - k h s - '.repeat(8)]] },
+  hero: { bpm: 140, tracks: [
+    ['square', .045, 'D5/3 D5 F5/2 A5/2 G5/3 F5 E5/2 C5/2 D5/3 D5 F5/2 A5/2 C6/3 Bb5 A5/4 Bb5/3 Bb5 A5/2 G5/2 A5/3 G5 F5/2 E5/2 F5/2 G5/2 A5/2 C#5/2 D5/4 -/4'],
+    ['triangle', .14, 'D2 D2 D2 D2 D2 D2 D2 D2 C2 C2 C2 C2 C2 C2 C2 C2 D2 D2 D2 D2 D2 D2 D2 D2 F2 F2 F2 F2 F2 F2 F2 F2 Bb1 Bb1 Bb1 Bb1 Bb1 Bb1 Bb1 Bb1 A1 A1 A1 A1 A1 A1 A1 A1 Bb1 Bb1 Bb1 Bb1 A1 A1 A1 A1 D2 D2 D2 D2 D2/2 -/2'],
+    ['drum', .5, 'k h s h k h s s '.repeat(8)]] },
+  noel: { bpm: 176, tracks: [   // « We Wish You a Merry Christmas » (traditionnel)
+    ['square', .05, 'D5/2 G5/2 G5 A5 G5 F#5 E5/2 E5/2 E5/2 A5/2 A5 B5 A5 G5 F#5/2 D5/2 D5/2 B5/2 B5 C6 B5 A5 G5/2 E5/2 D5 D5 E5/2 A5/2 F#5/2 G5/4'],
+    ['triangle', .13, '-/2 G2/2 D3/2 D3/2 C3/2 G3/2 G3/2 A2/2 E3/2 E3/2 D3/2 A3/2 A3/2 B2/2 F#3/2 F#3/2 E3/2 B3/2 B3/2 C3/2 D3/2 D3/2 G2/4'],
+    ['drum', .4, '-/2 ' + 'k - h - h - '.repeat(7) + 'k - h -']] },
+};
+const SEMI = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+function noteFreq(n) {
+  const m = /^([A-G])([#b]?)(\d)$/.exec(n); if (!m) return 0;
+  return 440 * Math.pow(2, (SEMI[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0) + (m[3] - 4) * 12 - 9) / 12);
+}
+for (const s of Object.values(SONGS)) {      // pré-calcul : liste d'événements triés
+  s.ev = []; s.len = 0;
+  for (const [type, vol, str] of s.tracks) {
+    let t = 0;
+    for (const tok of str.trim().split(/\s+/)) { const [n, d] = tok.split('/'), dur = +d || 1; if (n !== '-') s.ev.push({ t, dur, n, type, vol }); t += dur; }
+    s.len = Math.max(s.len, t);
+  }
+  s.ev.sort((a, b) => a.t - b.t);
+}
+const music = { want: null, name: null, timer: 0, out: null };
+function playMusic(name) { music.want = name; startMusic(); }
+function startMusic() {
+  const name = save.mute ? null : music.want;
+  if (!AC || name === music.name) return;
+  clearInterval(music.timer); if (music.out) { const o = music.out; o.gain.setTargetAtTime(0, AC.currentTime, .05); setTimeout(() => o.disconnect(), 400); }
+  music.name = name; music.out = null; if (!name) return;
+  const s = SONGS[name], step = 30 / s.bpm, out = music.out = AC.createGain(); out.connect(AC.destination);
+  let start = AC.currentTime + .08, i = 0;
+  const tick = () => {
+    while (start + s.ev[i].t * step < AC.currentTime + .3) {
+      const e = s.ev[i], t = start + e.t * step, g = AC.createGain(); g.connect(out);
+      if (e.type === 'drum') {
+        if (e.n === 'k') { const o = AC.createOscillator(); o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(40, t + .12); g.gain.setValueAtTime(e.vol * .5, t); g.gain.exponentialRampToValueAtTime(.001, t + .15); o.connect(g); o.start(t); o.stop(t + .16); }
+        else { const d = e.n === 's' ? .12 : .04, n = AC.createBufferSource(), f = AC.createBiquadFilter(); n.buffer = noiseBuf(); f.type = 'highpass'; f.frequency.value = e.n === 's' ? 1500 : 6000; g.gain.setValueAtTime(e.vol * (e.n === 's' ? .25 : .12), t); g.gain.exponentialRampToValueAtTime(.001, t + d); n.connect(f).connect(g); n.start(t); n.stop(t + d + .02); }
+      } else {
+        const o = AC.createOscillator(), d = e.dur * step; o.type = e.type; o.frequency.value = noteFreq(e.n);
+        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(e.vol, t + .012); g.gain.setValueAtTime(e.vol, t + d * .6); g.gain.linearRampToValueAtTime(0, t + d * .95);
+        o.connect(g); o.start(t); o.stop(t + d);
+      }
+      if (++i >= s.ev.length) { i = 0; start += s.len * step; }
+    }
+  };
+  tick(); music.timer = setInterval(tick, 80);
+}
+let _nb = null;
+function noiseBuf() { if (!_nb) { _nb = AC.createBuffer(1, AC.sampleRate * .2, AC.sampleRate); const c = _nb.getChannelData(0); for (let i = 0; i < c.length; i++) c[i] = Math.random() * 2 - 1; } return _nb; }
+function toggleMute() { save.mute = !save.mute; persist(); startMusic(); }
 
 // ---------- Entrées ----------
 const ptr = { x: W / 2, y: H / 2, down: false };
@@ -154,7 +221,7 @@ function homeButton() { panel(HOME.x, HOME.y, HOME.w, HOME.h, 16, 'rgba(20,18,43
 
 // Base des trois jeux : écrans d'intro / perdu partagés.
 class Game {
-  constructor(idx, title, lines) { this.idx = idx; this.title = title; this.lines = lines; this.state = 'intro'; this.t = 0; this.msg = ''; }
+  constructor(idx, title, lines) { playMusic(['kart', 'temple', 'hero'][idx]); this.idx = idx; this.title = title; this.lines = lines; this.state = 'intro'; this.t = 0; this.msg = ''; }
   down(x, y) {
     if (inRect(x, y, HOME)) { sfx.tap(); return go(new Hub()); }
     if (this.state === 'intro') { sfx.tap(); this.state = 'play'; this.t = 0; }
@@ -166,8 +233,8 @@ class Game {
     if (this.state !== 'play') { if (c === 'Space' || c === 'Enter') this.down(W / 2, H / 2); }
     else this.keyPress && this.keyPress(c);
   }
-  fail(msg) { if (this.state !== 'play') return; this.state = 'lose'; this.t = 0; this.msg = msg; sfx.lose(); }
-  win() { if (this.state !== 'play') return; this.state = 'won'; this.t = 0; sfx.win(); }
+  fail(msg) { if (this.state !== 'play') return; this.state = 'lose'; this.t = 0; this.msg = msg; playMusic(null); sfx.lose(); }
+  win() { if (this.state !== 'play') return; this.state = 'won'; this.t = 0; playMusic(null); sfx.win(); }
   update(dt) { this.t += dt; if (this.state === 'play') this.step(dt); else if (this.state === 'won') this.wonStep(dt); else this.idle && this.idle(dt); }
   wonStep(dt) { if (this.t > 1.6) { save.done[this.idx] = true; persist(); go(this.idx === 2 ? new Finale() : new Throw(this.idx)); } }
   draw() {

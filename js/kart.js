@@ -22,7 +22,7 @@ class Kart extends Game {
       else { const d = pick(DECO); this.objs.push({ z, x: side * rnd(1.6, 3.4), type: d[0], h: d[1], deco: 1, flip: side < 0 }); }
     }
     this.objs.push({ z: 700, x: 0, type: 'arch', h: 620, deco: 1 }, { z: this.LEN, x: 0, type: 'arch', h: 620, deco: 1 });
-    this.mood = ''; this.moodT = 0;
+    this.moodT = 0;
   }
   curve(p) { return (Math.sin(p / 2600) + Math.sin(p / 1100) * .5) * Math.min(1, p / 3000); }
   step(dt) {
@@ -41,12 +41,11 @@ class Kart extends Game {
       if (o.v) o.z += o.v * dt;
       if (o.deco || o.gone || Math.abs(o.z - this.pos) > 55 || Math.abs(o.x - this.x) > (o.flat ? .4 : .32)) continue;
       o.gone = true;
-      if (o.type === 'coin') { this.coins++; sfx.coin(); this.mood = 'look_fist'; this.moodT = .5; }
+      if (o.type === 'coin') { this.coins++; sfx.coin(); this.moodT = .6; }
       else if (o.type === 'boost') { this.boostT = 2; sfx.boost(); }
       else if (this.spin <= 0) { this.spin = o.type === 'oil' ? .8 : 1.1; this.speed *= o.type === 'oil' ? .6 : .3; this.boostT = 0; shake = 10; sfx.hit(); }
     }
     this.moodT -= dt;
-    if (this.moodT <= 0 && this.objs.some(o => !o.deco && !o.gone && !o.flat && o.type !== 'coin' && o.z - this.pos > 60 && o.z - this.pos < 420 && Math.abs(o.x - this.x) < .4)) { this.mood = 'look_scared'; this.moodT = .25; }
     this.time -= dt;
     if (this.pos >= this.LEN) this.win(); else if (this.time <= 0) this.fail('Temps écoulé !');
   }
@@ -77,10 +76,10 @@ class Kart extends Game {
     const KH = 300;
     if (this.state === 'won') spr('kart_win', W / 2, ky, KH + 20);
     else if (this.spin > 0) spr('kart_dizzy', W / 2, ky, KH + 20, { rot: Math.sin(this.spin * 14) * .25, ay: .9 });
-    else if (Math.abs(this.steer) > .3) spr('look_turn', W / 2, ky, KH - 20, { flip: this.steer < 0 });
     else if (this.boostT > 0) spr('look_boost', W / 2, ky + 20, KH + 30);
-    else if (this.moodT > 0) spr(this.mood, W / 2, ky, this.mood === 'look_fist' ? KH + 40 : KH);
-    else spr(now % 5 < 1.4 ? 'look_back' : 'look_side', W / 2, ky, KH);
+    else if (this.moodT > 0) spr('look_fist', W / 2, ky, KH + 40);
+    else if (Math.abs(this.steer) > .3) spr('kart_right', W / 2, ky, KH - 30, { flip: this.steer < 0 });
+    else spr('kart_back', W / 2, ky, KH - 10);
     // HUD
     panel(84, 14, W - 98, 56, 16, 'rgba(20,18,43,.6)');
     text('⏱ ' + Math.ceil(Math.max(0, this.time)), 100, 43, 28, this.time < 10 ? '#ff6b81' : '#fff', 'left');

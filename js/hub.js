@@ -5,15 +5,17 @@ const WORLDS = [
   { name: 'Temple', bg: 'temple_bg', who: 'ex_win', wh: 150, make: () => new Temple() },
   { name: 'Héros', bg: 'city_bg', who: 'hero_front', wh: 150, make: () => new HeroGame() },
 ];
+const MUTE = { x: 468, y: 866, w: 60, h: 62 };
 class Hub {
-  constructor(fresh = -1) { this.t = 0; this.fresh = fresh; this.px = [100, 270, 440]; this.py = 252; }
+  constructor(fresh = -1) { playMusic('hub'); this.t = 0; this.fresh = fresh; this.px = [100, 270, 440]; this.py = 252; }
   unlocked(i) { return i === 0 || save.done[i - 1]; }
   down(x, y) {
+    if (inRect(x, y, MUTE)) { toggleMute(); return sfx.tap(); }
     for (let i = 0; i < 3; i++) if (Math.hypot((x - this.px[i]) / 85, (y - this.py) / 115) < 1) {
       if (this.unlocked(i)) { sfx.portal(); go(WORLDS[i].make()); } else sfx.hit();
       return;
     }
-    if (save.done[2] && y > 850) { sfx.tap(); go(new Finale()); }
+    if (save.done[2] && y > 850 && x < MUTE.x) { sfx.tap(); go(new Finale()); }
   }
   key(c) { const i = ['Digit1', 'Digit2', 'Digit3'].indexOf(c); if (i >= 0 && this.unlocked(i)) go(WORLDS[i].make()); }
   update(dt) { this.t += dt; }
@@ -33,20 +35,22 @@ class Hub {
     }
     const next = save.done.indexOf(false);
     if (next >= 0) {
-      panel(50, 866, W - 100, 62);
-      text(next === 0 ? 'Lance la boîte dans le portail !' : `Portail ${next + 1} ouvert : à toi de jouer !`, W / 2, 898, 25, '#ffe14d');
-    } else { panel(90, 862, W - 180, 70, 30, '#e8334a'); text('🎁 Ouvrir le cadeau', W / 2, 898, 30); }
+      panel(16, 866, 440, 62);
+      text(next === 0 ? 'Lance la boîte dans le portail !' : `Portail ${next + 1} ouvert : à toi !`, 236, 898, 24, '#ffe14d');
+    } else { panel(16, 862, 440, 70, 30, '#e8334a'); text('🎁 Ouvrir le cadeau', 236, 898, 30); }
+    panel(MUTE.x, MUTE.y, MUTE.w, MUTE.h, 18); text(save.mute ? '🔇' : '🔊', MUTE.x + MUTE.w / 2, MUTE.y + MUTE.h / 2 + 2, 30);
   }
 }
 
 // ---------- Final : le héros lance la boîte vers nous ----------
 class Finale {
-  constructor() { this.t = 0; this.conf = []; this.did = false; }
+  constructor() { playMusic(null); this.t = 0; this.conf = []; this.did = false; }
   down() { if (this.t > 5) { sfx.tap(); go(new Hub()); } }
   key() { this.down(); }
   update(dt) {
     this.t += dt;
     if (this.t > 1.2 && !this.did) { this.did = true; sfx.portal(); }
+    if (this.t > 3) playMusic('noel');
     if (this.t > 3 && this.conf.length < 90) this.conf.push({ x: rnd(0, W), y: -20, vy: rnd(120, 300), vx: rnd(-40, 40), c: pick(RAINBOW), r: rnd(0, 6) });
     for (const c of this.conf) { c.y += c.vy * dt; c.x += c.vx * dt; c.r += dt * 5; if (c.y > H + 20) { c.y = -20; c.x = rnd(0, W); } }
   }
