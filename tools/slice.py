@@ -7,6 +7,7 @@ SHEETS={ # nom: (fichier, fond, lignes, colonnes, taille max, noms)
  'kart':('kart.png','m',2,2,420,['kart_back','kart_right','kart_dizzy','kart_win']),
  'kart_look':('kart_look.webp','m',2,3,460,['look_back','look_side','look_turn','look_boost','look_scared','look_fist']),
  'roadside':('roadside.webp','M',2,4,420,['tree','stand','mascot','flags','sign','tirewall','pylon','balloons']),
+ 'gifts':('gifts.webp','M',2,2,620,['gift_peak','gift_hill','gift_tower','gift_big']),
  'arch':('arch.webp','m',1,1,700,['arch']),
  'kart_props':('kart_props.webp','m',2,3,300,['cone','tires','oil','boost','coin','rival']),
  'expl_run':('expl_run.webp','m',2,3,380,['run0','run1','run2','run3','run4','run5']),

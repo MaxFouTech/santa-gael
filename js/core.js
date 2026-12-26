@@ -14,7 +14,7 @@ addEventListener('resize', resize);
 
 const NAMES = ['salon', 'kart_bg', 'temple_bg', 'city_bg',
   'kart_back', 'kart_right', 'kart_dizzy', 'kart_win', 'look_boost', 'look_fist',
-  'tree', 'stand', 'mascot', 'flags', 'sign', 'tirewall', 'pylon', 'balloons', 'arch', 'cone', 'tires', 'oil', 'boost', 'coin', 'rival',
+  'tree', 'stand', 'mascot', 'flags', 'sign', 'tirewall', 'pylon', 'balloons', 'arch', 'gift_peak', 'gift_hill', 'gift_tower', 'gift_big', 'cone', 'tires', 'oil', 'boost', 'coin', 'rival',
   'run0', 'run1', 'run2', 'run3', 'run4', 'run5', 'ex_jump', 'ex_slide', 'ex_stumble', 'ex_look', 'ex_throw', 'ex_win',
   'boulder', 'spikes', 'beam', 'stump', 'torch', 'idol',
   'hero_up', 'hero_bank', 'hero_hit', 'hero_punch', 'hero_front', 'hero_throw', 'robot', 'robot_ko', 'fist',
