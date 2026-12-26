@@ -15,25 +15,27 @@ def white_square(im):
             if row[x]: dp[y + 1, x + 1] = 1 + min(dp[y, x], dp[y, x + 1], dp[y + 1, x])
     y, x = np.unravel_index(dp.argmax(), dp.shape); n = dp[y, x]
     return (x - n) * s, (y - n) * s, n * s
-for name in sys.argv[1:] or ['bw1', 'bw2', 'bw3', 'bw4', 'bw5', 'bw6']:
+NU = '--sans-texte' in sys.argv            # version surprise : ni titre ni légende
+for name in [a for a in sys.argv[1:] if not a.startswith('--')] or ['bw1', 'bw2', 'bw3', 'bw4', 'bw5', 'bw6']:
     art = Image.open(os.path.join(R, 'src', name + '.webp')).convert('L')
     dark = np.asarray(art).mean() < 110          # illustration à fond noir
     bg, fg = (0, 255) if dark else (255, 0)
-    x, y, n = white_square(art)
+    x, y, n = white_square(art); art_h = art.height
     qr = qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_Q, border=1, box_size=1); qr.add_data(URL); qr.make(fit=True)
     m = qr.modules_count + 2; inner = int(n * .94); box = inner // m
     q = qr.make_image().convert('L').resize((m * box, m * box), Image.NEAREST)
     art.paste(q, (x + (n - q.width) // 2, y + (n - q.height) // 2))
-    ih = 2060; iw = round(art.width * ih / art.height); art = art.resize((iw, ih), Image.LANCZOS)
-    card = Image.new('L', (W, H), bg); card.paste(art, ((W - iw) // 2, 250)); d = ImageDraw.Draw(card)
-    def fit(t, size, cy):                 # réduit la police jusqu'à tenir dans la largeur
-        while True:
-            f = ImageFont.truetype(FONT, size)
-            if d.textlength(t, font=f) <= W - 180: break
-            size -= 4
-        d.text((W / 2, cy), t, font=f, fill=fg, anchor='mm')
-    fit('LES AVENTURES DE GAEL', 150, 135)
-    fit('Scanne le code et joue sur ton téléphone !', 78, 2365)
-    f = ImageFont.truetype(FONT, 38); d.text((W / 2, 2440), URL.replace('https://', ''), font=f, fill=fg, anchor='mm')
-    card.save(os.path.join(R, f'carte-{name}.png'), dpi=(300, 300)); card.save(os.path.join(R, f'carte-{name}.pdf'), resolution=300)
-    print(name, 'carré', (x, y, n), 'QR imprimé %.1f mm' % (q.width * ih / 1536 / 300 * 25.4))
+    ih = 2400 if NU else 2060; iw = round(art.width * ih / art.height); art = art.resize((iw, ih), Image.LANCZOS)
+    card = Image.new('L', (W, H), bg); card.paste(art, ((W - iw) // 2, 40 if NU else 250)); d = ImageDraw.Draw(card)
+    if not NU:
+        def fit(t, size, cy):                 # réduit la police jusqu'à tenir dans la largeur
+            while True:
+                f = ImageFont.truetype(FONT, size)
+                if d.textlength(t, font=f) <= W - 180: break
+                size -= 4
+            d.text((W / 2, cy), t, font=f, fill=fg, anchor='mm')
+        fit('LES AVENTURES DE GAEL', 150, 135)
+        fit('Scanne le code et joue sur ton téléphone !', 78, 2365)
+        f = ImageFont.truetype(FONT, 38); d.text((W / 2, 2440), URL.replace('https://', ''), font=f, fill=fg, anchor='mm')
+    card.save(os.path.join(R, f'carte-{name}{"-sans-texte" if NU else ""}.png'), dpi=(300, 300)); card.save(os.path.join(R, f'carte-{name}{"-sans-texte" if NU else ""}.pdf'), resolution=300)
+    print(name, 'carré', (x, y, n), 'QR imprimé %.1f mm' % (q.width * ih / art_h / 300 * 25.4))
