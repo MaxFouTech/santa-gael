@@ -14,7 +14,17 @@ def white_square(im):
         for x in range(w):
             if row[x]: dp[y + 1, x + 1] = 1 + min(dp[y, x], dp[y, x + 1], dp[y + 1, x])
     y, x = np.unravel_index(dp.argmax(), dp.shape); n = dp[y, x]
-    return (x - n) * s, (y - n) * s, n * s
+    x0, y0 = x - n, y - n
+    # Recentre le carré dans la zone blanche qui le contient (pancarte plus haute que large, etc.).
+    seen = np.zeros_like(a); stack = [(y0 + n // 2, x0 + n // 2)]; seen[stack[0]] = True; xs = [x0, x0 + n]; ys = [y0, y0 + n]
+    while stack:
+        cy, cx = stack.pop(); xs += [cx]; ys += [cy]
+        for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            yy, xx = cy + dy, cx + dx
+            if 0 <= yy < h and 0 <= xx < w and a[yy, xx] and not seen[yy, xx]: seen[yy, xx] = True; stack.append((yy, xx))
+    bw, bh = max(xs) - min(xs), max(ys) - min(ys)
+    if bw < n * 1.6 and bh < n * 1.6: x0, y0 = min(xs) + (bw - n) // 2, min(ys) + (bh - n) // 2
+    return x0 * s, y0 * s, n * s
 NU = '--sans-texte' in sys.argv            # version surprise : ni titre ni légende
 for name in [a for a in sys.argv[1:] if not a.startswith('--')] or ['bw1', 'bw2', 'bw3', 'bw4', 'bw5', 'bw6']:
     art = Image.open(os.path.join(R, 'src', name + '.webp')).convert('L')
