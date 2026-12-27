@@ -35,6 +35,16 @@ for name in [a for a in sys.argv[1:] if not a.startswith('--')] or ['bw1', 'bw2'
     m = qr.modules_count + 2; inner = int(n * .94); box = inner // m
     q = qr.make_image().convert('L').resize((m * box, m * box), Image.NEAREST)
     art.paste(q, (x + (n - q.width) // 2, y + (n - q.height) // 2))
+    if '--boite' in sys.argv:             # carte 10,7 x 16 cm (boîte de 17 x 13 cm) sur une page A4, avec traits de coupe
+        ih = 1890; iw = round(art.width * ih / art.height); art = art.resize((iw, ih), Image.LANCZOS)
+        PW, PH = 2480, 3508; page = Image.new('L', (PW, PH), 255); x0, y0 = (PW - iw) // 2, (PH - ih) // 2; page.paste(art, (x0, y0))
+        d = ImageDraw.Draw(page)
+        for cx in (x0, x0 + iw):
+            for cy in (y0, y0 + ih):
+                sx, sy = (-1 if cx == x0 else 1), (-1 if cy == y0 else 1)
+                d.line([(cx + sx * 30, cy), (cx + sx * 150, cy)], fill=0, width=3); d.line([(cx, cy + sy * 30), (cx, cy + sy * 150)], fill=0, width=3)
+        page.save(os.path.join(R, f'carte-{name}-boite-A4.png'), dpi=(300, 300)); page.save(os.path.join(R, f'carte-{name}-boite-A4.pdf'), resolution=300)
+        print(name, 'carte %.1f x %.1f cm, QR %.1f mm' % (iw / 300 * 2.54, ih / 300 * 2.54, q.width * ih / art_h / 300 * 25.4)); continue
     ih = 2400 if NU else 2060; iw = round(art.width * ih / art.height); art = art.resize((iw, ih), Image.LANCZOS)
     card = Image.new('L', (W, H), bg); card.paste(art, ((W - iw) // 2, 40 if NU else 250)); d = ImageDraw.Draw(card)
     if not NU:
